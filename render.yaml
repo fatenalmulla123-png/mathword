@@ -1,0 +1,19 @@
+# نشر على Render.com: New → Blueprint → اختر هذا المستودع.
+# القرص الدائم (disk) يحفظ قاعدة البيانات والنسخ الاحتياطية بين التحديثات.
+services:
+  - type: web
+    name: mathworld
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: DASHBOARD_KEY
+        generateValue: true
+    disk:
+      name: mathworld-data
+      mountPath: /var/data
+      sizeGB: 1

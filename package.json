@@ -1,0 +1,19 @@
+{
+  "name": "mathworld",
+  "version": "1.0.0",
+  "description": "عالم الرياضيات الذكي — موقع تعليمي تفاعلي للرياضيات (الصفوف ١–٣)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/gens.test.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^4.22.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

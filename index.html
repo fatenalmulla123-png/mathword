@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عالم الرياضيات الذكي</title>
+<meta name="claude:search" content="موقع تعليمي تفاعلي للرياضيات للصفوف الأول والثاني والثالث الابتدائي بشخصية البومة عبقور. يختار الطفل صفه ثم المهارة، فيشاهد درسًا متحركًا بصوت عربي، ويحل نشاطًا تفاعليًا واختبارًا قصيرًا مع تغذية راجعة ومسار علاجي. ألوان مبهجة وأزرار كبيرة، ووضع عرض جماعي للسبورة، ولوحة إحصاءات زيارات مع تصدير Excel.">
+<meta name="description" content="موقع تعليمي تفاعلي للرياضيات للصفوف الأول والثاني والثالث الابتدائي: دروس متحركة، أنشطة، اختبارات قصيرة، وتعلم علاجي.">
+<meta name="theme-color" content="#2EC4B6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='40' fill='%232EC4B6'/%3E%3Ccircle cx='36' cy='50' r='12' fill='white'/%3E%3Ccircle cx='64' cy='50' r='12' fill='white'/%3E%3Ccircle cx='37' cy='52' r='6' fill='%231D2D50'/%3E%3Ccircle cx='63' cy='52' r='6' fill='%231D2D50'/%3E%3Cpath d='M44 64 L56 64 L50 73 Z' fill='%23FF9F1C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="الرئيسية">
+    <span class="brand-abq" id="brand-abq"></span>
+    <span class="brand-txt"><b>عالم الرياضيات الذكي</b><small>نتعلم، نكتشف، نبدع</small></span>
+  </a>
+  <nav class="nav">
+    <a href="#/">🏠 <span>الرئيسية</span></a>
+    <a href="#/videos">🎬 <span>مكتبة الدروس</span></a>
+  </nav>
+  <div class="tools">
+    <button id="btn-class" class="tool" aria-pressed="false" title="وضع العرض الجماعي للسبورة التفاعلية">👥 <span>العرض الجماعي</span></button>
+    <button id="btn-sound" class="tool icon" title="الصوت">🔊</button>
+    <button id="btn-voice" class="tool icon" title="إعدادات الصوت" aria-haspopup="dialog">🗣️</button>
+    <button id="btn-full" class="tool icon" title="ملء الشاشة">⛶</button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="foot"><a href="#/privacy">🔒 الخصوصية</a><span>•</span><a href="#/dashboard">📊 لوحة الإحصاءات</a><span>•</span><span>دون تسجيل دخول ودون بيانات شخصية</span></footer>
+<div id="voice-panel" class="vpanel hidden" role="dialog" aria-label="إعدادات الصوت"></div>
+<div id="bubble" class="bubble" role="status" aria-live="polite"></div>
+<div id="fx" aria-hidden="true"></div>
+<script src="core.js"></script>
+<script src="content.js"></script>
+<script src="gens.js"></script>
+<script src="player.js"></script>
+<script src="activities.js"></script>
+<script src="store.js"></script>
+<script src="dashboard.js"></script>
+<script src="app.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>
