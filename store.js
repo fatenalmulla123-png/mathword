@@ -1,6 +1,7 @@
 /* عالم الرياضيات الذكي — تسجيل الزيارات وقراءة الإحصاءات.
    يعمل بثلاث طرق حسب مكان التشغيل:
-   1) api      : الخادم الخاص بالموقع (Node + SQLite) — هذا هو وضع النشر الفعلي.
+   1) api      : الخادم الخاص بالموقع (Node + SQLite) عند النشر على Render.
+   1ب) firebase: قاعدة بيانات Firestore عند النشر على GitHub Pages (الإعداد في config.js).
    2) artifact : قاعدة بيانات صفحة Claude (للمعاينة فقط؛ تعمل لمن سجّل الدخول إلى Claude).
    3) local    : تخزين المتصفح على هذا الجهاز فقط (عند تعذّر الاتصال)، ويُوضَّح ذلك في لوحة الإحصاءات.
    لا يُسجَّل أي اسم أو بيانات شخصية: فقط نوع الزيارة، الصف، المهارة، الوقت، ومعرّف جلسة عشوائي. */
@@ -26,6 +27,9 @@
       const r = await fetch('api/health', { cache: 'no-store', signal: ctl.signal }); clearTimeout(t);
       if (r.ok && r.headers.get('content-type') && r.headers.get('content-type').indexOf('json') >= 0) { const j = await r.json(); if (j && j.ok && j.app === 'mathworld') return setMode('api'); }
     } catch (e) { /* لا يوجد خادم */ }
+    if (MW.FIREBASE && MW.FIREBASE.apiKey && MW.FIREBASE.projectId) {
+      try { await fbList(); return setMode('firebase'); } catch (e) { /* لا يمكن الوصول إلى Firebase من هنا */ }
+    }
     if (root.claude && typeof root.claude.use === 'function') {
       try {
         const db = await Promise.race([root.claude.use('db'), new Promise(res => setTimeout(() => res(null), 12000))]);
@@ -34,6 +38,29 @@
     }
     setMode('local');
   };
+
+  /* ---------- Firebase (Firestore عبر REST): مستند لكل يوم، وحقل لكل عدّاد ---------- */
+  const FB = () => `https://firestore.googleapis.com/v1/projects/${MW.FIREBASE.projectId}/databases/(default)/documents`;
+  const riyadhDay = d => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
+  async function fbList() {
+    let out = [], token = '';
+    for (let i = 0; i < 20; i++) {
+      const r = await fetch(`${FB()}/days?pageSize=300&key=${MW.FIREBASE.apiKey}${token ? '&pageToken=' + encodeURIComponent(token) : ''}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error('firebase ' + r.status);
+      const j = await r.json();
+      (j.documents || []).forEach(d => out.push(d));
+      if (!j.nextPageToken) break; token = j.nextPageToken;
+    }
+    return out;
+  }
+  async function fbIncrement(field) {
+    const name = `projects/${MW.FIREBASE.projectId}/databases/(default)/documents/days/${riyadhDay(new Date())}`;
+    const r = await fetch(`${FB()}:commit?key=${MW.FIREBASE.apiKey}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: field, increment: { integerValue: '1' } }] } }] })
+    });
+    if (!r.ok) throw new Error('firebase ' + r.status);
+  }
 
   /* type: home | grade | skill */
   St.log = function (type, grade, skill) {
@@ -47,7 +74,9 @@
 
   async function send(ev) {
     try {
-      if (St.mode === 'api') {
+      if (St.mode === 'firebase') {
+        await fbIncrement(ev.type === 'home' ? 'site' : ev.type === 'grade' ? ev.grade : ev.skill);
+      } else if (St.mode === 'api') {
         await fetch('api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: ev.type, grade: ev.grade, skill: ev.skill, vid: ev.vid }), keepalive: true });
       } else if (St.mode === 'artifact') {
         await St.db.collection('visits').add({ type: ev.type, grade: ev.grade || '', skill: ev.skill || '', vid: ev.vid, at: ev.at });
@@ -84,6 +113,19 @@
       if (r.status === 401) { const e = new Error('key'); e.code = 401; throw e; }
       if (!r.ok) throw new Error('stats');
       return r.json();
+    }
+    if (St.mode === 'firebase') {
+      const out = { site: 0, grades: {}, skills: {}, updatedAt: new Date().toISOString() };
+      MW.GRADES.forEach(g => out.grades[g.id] = 0); MW.SKILLS.forEach(sk => out.skills[sk.id] = 0);
+      (await fbList()).forEach(d => {
+        const day = d.name.split('/').pop();
+        if ((from && day < from) || (to && day > to)) return;
+        const f = d.fields || {}, n = k => f[k] ? +(f[k].integerValue || f[k].doubleValue || 0) : 0;
+        out.site += n('site');
+        MW.GRADES.forEach(g => out.grades[g.id] += n(g.id));
+        MW.SKILLS.forEach(sk => out.skills[sk.id] += n(sk.id));
+      });
+      return out;
     }
     const [f, t] = St.range(from, to);
     let events = [];

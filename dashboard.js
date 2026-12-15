@@ -39,8 +39,8 @@
 
     MW.Store.onMode(m => {
       const b = host.querySelector('#d-mode'); if (!b) return;
-      b.textContent = m === 'api' ? '● متصل بقاعدة بيانات الموقع' : m === 'artifact' ? '● معاينة: قاعدة بيانات صفحة Claude' : '● غير متصل بالخادم: بيانات هذا الجهاز فقط';
-      b.className = 'mode-badge ' + m; load();
+      b.textContent = m === 'api' || m === 'firebase' ? '● متصل بقاعدة بيانات الموقع' : m === 'artifact' ? '● معاينة: قاعدة بيانات صفحة Claude' : '● غير متصل بالخادم: بيانات هذا الجهاز فقط';
+      b.className = 'mode-badge ' + (m === 'firebase' ? 'api' : m); load();
     });
 
     async function load() {

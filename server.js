@@ -167,7 +167,7 @@ app.get('/api/stats', rateLimit(120, 60000), checkKey, (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ ok: false }));
 /* كل ملفات الموقع في مجلد واحد: يُقدَّم للمتصفح فقط ما يحتاجه الموقع (لا تُقدَّم ملفات الخادم أو قاعدة البيانات) */
-const PUBLIC_FILES = new Set(['index.html', 'app.css', 'core.js', 'content.js', 'gens.js', 'player.js', 'activities.js', 'store.js', 'dashboard.js', 'app.js', 'boot.js', 'xlsx.full.min.js'].concat(fs.readdirSync(__dirname).filter(f => f.endsWith('.woff2'))));
+const PUBLIC_FILES = new Set(['index.html', 'app.css', 'core.js', 'content.js', 'gens.js', 'player.js', 'activities.js', 'config.js', 'store.js', 'dashboard.js', 'app.js', 'boot.js', 'xlsx.full.min.js'].concat(fs.readdirSync(__dirname).filter(f => f.endsWith('.woff2'))));
 app.get('/:file', (req, res, next) => {
   const f = req.params.file;
   if (!PUBLIC_FILES.has(f)) return next();
