@@ -3,10 +3,35 @@
   'use strict';
   const MW = root.MW = root.MW || {};
 
-  MW.lessonSeconds = lesson => Math.round(lesson.scenes.reduce((t, s) => t + Math.max(2.5, MW.spoken(s.say).length * 0.085) + 0.8, 0));
+  MW.lessonSeconds = lesson => (MW.YT && MW.YT[lesson.id]) ? MW.YT[lesson.id].reduce((t, c) => t + c[1], 0) : Math.round(lesson.scenes.reduce((t, s) => t + Math.max(2.5, MW.spoken(s.say).length * 0.085) + 0.8, 0));
 
   MW.Player = function (host, lesson, opts) {
     opts = opts || {};
+    const yt = MW.YT && MW.YT[lesson.id];
+    if (yt && !opts.animated) {
+      let ci = 0;
+      const dur = s => `${MW.toAr(s)} ث`;
+      host.innerHTML = `<div class="player yt">
+          ${yt.length > 1 ? `<div class="yt-tabs">${yt.map((c, k) => `<button data-k="${k}"><b>${MW.toAr(k + 1)}</b>${MW.esc(c[2])} <small>${dur(c[1])}</small></button>`).join('')}</div>` : ''}
+          <div class="yt-frame"></div>
+          <div class="yt-meta"></div>
+          <div class="yt-btns">${(opts.endButtons || []).map((b, k) => `<button class="btn ${k === 0 ? 'primary' : 'ghost'}" data-e="${k}">${MW.esc(b.label)}</button>`).join('')}</div>
+          <div class="pnote">مقطع من يوتيوب. إذا كان يوتيوب محجوبًا في المدرسة: <button class="linkbtn" data-a="anim">اعرض الشرح المتحرك داخل الموقع</button></div>
+        </div>`;
+      const frame = host.querySelector('.yt-frame'), meta = host.querySelector('.yt-meta');
+      const load = k => {
+        ci = k; const c = yt[k];
+        frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c[0])}?rel=0&modestbranding=1&playsinline=1&hl=ar" title="${MW.esc(c[2])}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>`;
+        meta.innerHTML = `🎬 ${MW.esc(c[2])} — <b>${MW.esc(c[3])}</b> · المدة ${dur(c[1])} · <a href="https://www.youtube.com/watch?v=${encodeURIComponent(c[0])}" target="_blank" rel="noopener">فتح في يوتيوب ↗</a>`;
+        host.querySelectorAll('.yt-tabs button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
+      };
+      host.querySelectorAll('.yt-tabs button').forEach(b => b.onclick = () => load(+b.dataset.k));
+      host.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { frame.innerHTML = ''; opts.endButtons[+b.dataset.e].go(); });
+      host.querySelector('[data-a=anim]').onclick = () => { frame.innerHTML = ''; const o = Object.assign({}, opts, { animated: true }); inner = MW.Player(host, lesson, o); };
+      let inner = null;
+      load(0);
+      return { destroy() { frame.innerHTML = ''; inner && inner.destroy(); } };
+    }
     const file = MW.VIDEO_FILES[lesson.id];
     if (file) {
       host.innerHTML = `<div class="player file"><video controls playsinline preload="metadata" src="${MW.esc(file.src)}">${file.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${MW.esc(file.captions)}" default>` : ''}</video></div>`;

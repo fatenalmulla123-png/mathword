@@ -9,6 +9,7 @@ const Database = require('better-sqlite3');
 /* المحتوى نفسه الذي يستعمله الموقع، لتعبئة جداول الصفوف والمهارات والدروس والأنشطة وبنك الأسئلة */
 const MW = require('./core.js');
 require('./content.js');
+require('./videos.js');
 require('./gens.js');
 
 const PORT = +process.env.PORT || 3000;
@@ -66,7 +67,9 @@ CREATE TRIGGER IF NOT EXISTS trg_visits_no_delete BEFORE DELETE ON visits BEGIN 
         l.run(les.id, x.id, i + 1, les.title);
         const file = MW.VIDEO_FILES[les.id];
         const secs = Math.round(les.scenes.reduce((t, sc) => t + Math.max(2.5, MW.spoken(sc.say).length * 0.085) + 0.8, 0));
-        v.run('v_' + les.id, les.id, file ? 'file' : 'animated', file ? file.src : null, secs, les.scenes.length, JSON.stringify(les.scenes.map(sc => sc.say)));
+        const yt = MW.YT && MW.YT[les.id];
+        if (yt) v.run('v_' + les.id, les.id, 'youtube', yt.map(c => 'https://www.youtube.com/watch?v=' + c[0]).join(' '), yt.reduce((t, c) => t + c[1], 0), yt.length, JSON.stringify(yt.map(c => c[2] + ' — ' + c[3])));
+        else v.run('v_' + les.id, les.id, file ? 'file' : 'animated', file ? file.src : null, secs, les.scenes.length, JSON.stringify(les.scenes.map(sc => sc.say)));
       });
       a.run('a_' + x.id, x.id, x.activity, ACT_NAMES[x.activity] || x.activity);
       ['knowledge', 'reasoning', 'application'].forEach(lv => q.run(`q_${x.id}_${lv}`, x.id, lv, x.gen, JSON.stringify(MW.GEN[x.gen](lv, false)), 'قالب توليد: تُنشأ أسئلة جديدة في كل محاولة وتُحسب الإجابة برمجيًا'));
@@ -117,7 +120,7 @@ app.use((req, res, next) => {
     'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'SAMEORIGIN',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; media-src 'self' https:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'"
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; media-src 'self' https:; connect-src 'self' https://firestore.googleapis.com; frame-ancestors 'self'; base-uri 'self'; form-action 'none'"
   });
   next();
 });
@@ -167,7 +170,7 @@ app.get('/api/stats', rateLimit(120, 60000), checkKey, (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ ok: false }));
 /* كل ملفات الموقع في مجلد واحد: يُقدَّم للمتصفح فقط ما يحتاجه الموقع (لا تُقدَّم ملفات الخادم أو قاعدة البيانات) */
-const PUBLIC_FILES = new Set(['index.html', 'app.css', 'core.js', 'content.js', 'gens.js', 'player.js', 'activities.js', 'config.js', 'store.js', 'dashboard.js', 'app.js', 'boot.js', 'xlsx.full.min.js'].concat(fs.readdirSync(__dirname).filter(f => f.endsWith('.woff2'))));
+const PUBLIC_FILES = new Set(['index.html', 'app.css', 'core.js', 'content.js', 'videos.js', 'gens.js', 'player.js', 'activities.js', 'config.js', 'store.js', 'dashboard.js', 'app.js', 'boot.js', 'xlsx.full.min.js'].concat(fs.readdirSync(__dirname).filter(f => f.endsWith('.woff2'))));
 app.get('/:file', (req, res, next) => {
   const f = req.params.file;
   if (!PUBLIC_FILES.has(f)) return next();
