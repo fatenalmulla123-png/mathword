@@ -6,6 +6,7 @@
   /* ---------- أدوات عامة ---------- */
   const AR_DIG = '٠١٢٣٤٥٦٧٨٩';
   MW.toAr = s => String(s).replace(/(\d),(?=\d{3})/g, '$1٬').replace(/\d/g, d => AR_DIG[d]);
+  MW.bare = s => String(s).replace(/[\u064B-\u0652\u0670]/g, ''); // النص دون حركات (لحساب المدد)
   MW.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   MW.F = n => Number(n).toLocaleString('en-US'); // 45326 → "45,326" ثم تُحوَّل للعربية عند العرض
   MW.ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -22,31 +23,33 @@
   MW.tx = s => fixSyms(MW.toAr(MW.esc(s))).replace(/\[\[(.+?)\]\]/g, '<span class="m">$1</span>').replace(/\{\{(.+?)\}\}/g, '<span class="mr">$1</span>');
 
   /* ---------- كتابة الأعداد بالحروف (حتى ٩٩٬٩٩٩) ---------- */
-  const ONES = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
-  const TEENS = { 11: 'أحد عشر', 12: 'اثنا عشر' };
-  const TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
-  const HUND = ['', 'مئة', 'مئتان', 'ثلاثمئة', 'أربعمئة', 'خمسمئة', 'ستمئة', 'سبعمئة', 'ثمانمئة', 'تسعمئة'];
+  const ONES = ['صِفْرٌ', 'وَاحِدٌ', 'اثْنَانِ', 'ثَلَاثَةٌ', 'أَرْبَعَةٌ', 'خَمْسَةٌ', 'سِتَّةٌ', 'سَبْعَةٌ', 'ثَمَانِيَةٌ', 'تِسْعَةٌ', 'عَشَرَةٌ'];
+  const ONES_T = ['', '', '', 'ثَلَاثَةَ', 'أَرْبَعَةَ', 'خَمْسَةَ', 'سِتَّةَ', 'سَبْعَةَ', 'ثَمَانِيَةَ', 'تِسْعَةَ']; // قبل «عَشَرَ»
+  const ONES_A = ['', '', '', 'ثَلَاثَةُ', 'أَرْبَعَةُ', 'خَمْسَةُ', 'سِتَّةُ', 'سَبْعَةُ', 'ثَمَانِيَةُ', 'تِسْعَةُ', 'عَشَرَةُ']; // قبل «آلَافٍ»
+  const TEENS = { 11: 'أَحَدَ عَشَرَ', 12: 'اثْنَا عَشَرَ' };
+  const TENS = ['', '', 'عِشْرُونَ', 'ثَلَاثُونَ', 'أَرْبَعُونَ', 'خَمْسُونَ', 'سِتُّونَ', 'سَبْعُونَ', 'ثَمَانُونَ', 'تِسْعُونَ'];
+  const HUND = ['', 'مِئَةٌ', 'مِئَتَانِ', 'ثَلَاثُمِئَةٍ', 'أَرْبَعُمِئَةٍ', 'خَمْسُمِئَةٍ', 'سِتُّمِئَةٍ', 'سَبْعُمِئَةٍ', 'ثَمَانِمِئَةٍ', 'تِسْعُمِئَةٍ'];
   function under100(n) {
     if (n <= 10) return ONES[n];
-    if (n < 20) return TEENS[n] || (ONES[n - 10] + ' عشر');
+    if (n < 20) return TEENS[n] || (ONES_T[n - 10] + ' عَشَرَ');
     const t = Math.floor(n / 10), o = n % 10;
-    return o ? ONES[o] + ' و' + TENS[t] : TENS[t];
+    return o ? ONES[o] + ' وَ' + TENS[t] : TENS[t];
   }
   function under1000(n) {
     const h = Math.floor(n / 100), r = n % 100;
     if (!h) return under100(r);
-    return r ? HUND[h] + ' و' + under100(r) : HUND[h];
+    return r ? HUND[h] + ' وَ' + under100(r) : HUND[h];
   }
   MW.words = function (n) {
     n = Math.floor(n);
     if (n < 1000) return under1000(n);
     const th = Math.floor(n / 1000), r = n % 1000;
     let a;
-    if (th === 1) a = 'ألف';
-    else if (th === 2) a = 'ألفان';
-    else if (th <= 10) a = ONES[th] + ' آلاف';
-    else a = under100(th) + ' ألفًا';
-    return r ? a + ' و' + under1000(r) : a;
+    if (th === 1) a = 'أَلْفٌ';
+    else if (th === 2) a = 'أَلْفَانِ';
+    else if (th <= 10) a = ONES_A[th] + ' آلَافٍ';
+    else a = under100(th) + ' أَلْفًا';
+    return r ? a + ' وَ' + under1000(r) : a;
   };
   MW.expanded = n => { const s = String(n), out = []; for (let i = 0; i < s.length; i++) { const d = +s[i]; if (d) out.push(MW.F(d * Math.pow(10, s.length - 1 - i))); } return out.join(' + '); };
 
@@ -64,9 +67,9 @@
 
   /* ---------- الأشكال الهندسية للأنماط ---------- */
   const COLORS = { r: '#FF5A5F', b: '#3A86FF', g: '#2BB673', y: '#FFBE0B', p: '#C77DFF', o: '#FB8500' };
-  const COLOR_NAMES = { r: 'أحمر', b: 'أزرق', g: 'أخضر', y: 'أصفر', p: 'بنفسجي', o: 'برتقالي' };
-  const SHAPE_NAMES = { c: 'دائرة', s: 'مربع', t: 'مثلث', st: 'نجمة', h: 'قلب', d: 'معين' };
-  const FEM = { r: 'حمراء', b: 'زرقاء', g: 'خضراء', y: 'صفراء', p: 'بنفسجية', o: 'برتقالية' };
+  const COLOR_NAMES = { r: 'أَحْمَرُ', b: 'أَزْرَقُ', g: 'أَخْضَرُ', y: 'أَصْفَرُ', p: 'بَنَفْسَجِيٌّ', o: 'بُرْتُقَالِيٌّ' };
+  const SHAPE_NAMES = { c: 'دَائِرَةٌ', s: 'مُرَبَّعٌ', t: 'مُثَلَّثٌ', st: 'نَجْمَةٌ', h: 'قَلْبٌ', d: 'مُعَيَّنٌ' };
+  const FEM = { r: 'حَمْرَاءُ', b: 'زَرْقَاءُ', g: 'خَضْرَاءُ', y: 'صَفْرَاءُ', p: 'بَنَفْسَجِيَّةٌ', o: 'بُرْتُقَالِيَّةٌ' };
   MW.shapeName = tok => { const [s, c] = tok.split('-'); return SHAPE_NAMES[s] + ' ' + ((s === 'c' || s === 'st') ? FEM[c] : COLOR_NAMES[c]); };
   MW.shapeSVG = function (tok, size) {
     const [s, c] = tok.split('-'); const col = COLORS[c] || '#999'; const sz = size || 56;
@@ -176,7 +179,7 @@
     for (let i = 0; i < sp.ones; i++) s += `<i style="--d:${(sp.tens + i) * 0.1}s"></i>`;
     return s + '</span></div>';
   };
-  const PLACES = ['عشرات الألوف', 'الألوف', 'المئات', 'العشرات', 'الآحاد'];
+  const PLACES = ['عَشَرَاتُ الْأُلُوفِ', 'الْأُلُوفُ', 'الْمِئَاتُ', 'الْعَشَرَاتُ', 'الْآحَادُ'];
   V.pv = function (sp) {
     const s = String(sp.n), k = Math.max(s.length, sp.cols || 0), names = PLACES.slice(5 - k), digs = s.padStart(k, ' ');
     return `<table class="v-pv m"><tr>${names.map((p, i) => `<th class="${sp.hl === i - (k - s.length) ? 'hl' : ''}">${p}</th>`).join('')}</tr><tr>${digs.split('').map((d, i) => `<td class="${sp.hl === i - (k - s.length) ? 'hl' : ''}">${d === ' ' ? '' : MW.toAr(d)}</td>`).join('')}</tr></table>`;
@@ -202,8 +205,8 @@
     for (let i = 0; i < sp.r * sp.c; i++) s += `<i style="--d:${Math.floor(i / sp.c) * 0.25}s">${sp.e || '●'}</i>`;
     return s + '</div>';
   };
-  V.forms = sp => `<div class="v-forms"><div class="fc"><small>الصيغة القياسية</small><b class="m">${N(sp.n)}</b></div><div class="fc"><small>الصيغة اللفظية</small><b>${MW.esc(MW.words(sp.n))}</b></div><div class="fc"><small>الصيغة التحليلية</small><b class="m">${MW.toAr(MW.expanded(sp.n))}</b></div></div>`;
-  const STEPS = ['أفهم', 'أخطط', 'أحل', 'أتحقق'];
+  V.forms = sp => `<div class="v-forms"><div class="fc"><small>الصِّيغَةُ الْقِيَاسِيَّةُ</small><b class="m">${N(sp.n)}</b></div><div class="fc"><small>الصِّيغَةُ اللَّفْظِيَّةُ</small><b>${MW.esc(MW.words(sp.n))}</b></div><div class="fc"><small>الصِّيغَةُ التَّحْلِيلِيَّةُ</small><b class="m">${MW.toAr(MW.expanded(sp.n))}</b></div></div>`;
+  const STEPS = ['أَفْهَمُ', 'أُخَطِّطُ', 'أَحُلُّ', 'أَتَحَقَّقُ'];
   V.steps = sp => `<div class="v-steps">${STEPS.map((s, i) => `<span class="${sp.active === i + 1 ? 'on' : ''}${sp.active > i + 1 ? ' done' : ''}"><b>${MW.toAr(i + 1)}</b>${s}</span>`).join('')}</div>`;
   V.problem = sp => `<div class="v-problem">${sp.e ? `<span class="pe">${sp.e}</span>` : ''}<p>${MW.tx(sp.s)}</p></div>`;
   V.shapes = sp => `<div class="v-pattern">${sp.items.map(t => `<span class="pcell">${MW.shapeSVG(t)}</span>`).join('')}</div>`;
@@ -234,7 +237,7 @@
   S.say = function (text, done, opts) {
     opts = opts || {};
     const plain = MW.spoken(text);
-    const est = Math.max(2500, plain.length * 85 / S.rate);
+    const est = Math.max(2500, MW.bare(plain).length * 85 / S.rate);
     let finished = false, timer;
     const fin = () => { if (finished) return; finished = true; clearTimeout(timer); done && done(); };
     S.stop(); const my = token;

@@ -10,8 +10,8 @@
   try { state.classMode = localStorage.getItem('mw_class') === '1'; MW.speech.muted = localStorage.getItem('mw_mute') === '1'; } catch (e) { }
 
   /* ---------- التغذية الراجعة ---------- */
-  const PRAISE = ['أحسنت! إجابة رائعة', 'ممتاز! أنت مبدع', 'رائع جدًا! استمر', 'أحسنت! تفكير ذكي', 'عمل رائع! أنا فخور بك'];
-  const ENCOURAGE = ['لا بأس، حاول مرة أخرى!', 'اقتربت! فكّر مرة أخرى', 'محاولة جميلة، لنفكر معًا', 'لا تستسلم، أنت تستطيع!'];
+  const PRAISE = ['أَحْسَنْتَ! إِجَابَةٌ رَائِعَةٌ', 'مُمْتَازٌ! أَنْتَ مُبْدِعٌ', 'رَائِعٌ جِدًّا! اسْتَمِرَّ', 'أَحْسَنْتَ! تَفْكِيرٌ ذَكِيٌّ', 'عَمَلٌ رَائِعٌ! أَنَا فَخُورٌ بِكَ'];
+  const ENCOURAGE = ['لَا بَأْسَ، حَاوِلْ مَرَّةً أُخْرَى!', 'اقْتَرَبْتَ! فَكِّرْ مَرَّةً أُخْرَى', 'مُحَاوَلَةٌ جَمِيلَةٌ، لِنُفَكِّرْ مَعًا', 'لَا تَسْتَسْلِمْ، أَنْتَ تَسْتَطِيعُ!'];
   function bubble(mood, title, msg, kind) {
     const b = $('#bubble');
     b.className = 'bubble show ' + kind;
@@ -53,14 +53,14 @@
         <div class="hero">
           <div class="hero-abq">${MW.abqour('cheer', 'xl bob')}</div>
           <div class="hero-txt">
-            <h1>عالم الرياضيات الذكي</h1>
-            <p class="slogan">نتعلم، نكتشف، نبدع... ونحقق التميز في عالم الأرقام</p>
-            <p class="welcome">مرحبًا يا بطل! أنا <b>عبقور</b>، سأرافقك في رحلة ممتعة مع الأرقام 🌟</p>
+            <h1>عَالَمُ الرِّيَاضِيَّاتِ الذَّكِيُّ</h1>
+            <p class="slogan">نَتَعَلَّمُ، نَكْتَشِفُ، نُبْدِعُ... وَنُحَقِّقُ التَّمَيُّزَ فِي عَالَمِ الْأَرْقَامِ</p>
+            <p class="welcome">مَرْحَبًا يَا بَطَلُ! أَنَا <b>عَبْقُورٌ</b>، سَأُرَافِقُكَ فِي رِحْلَةٍ مُمْتِعَةٍ مَعَ الْأَرْقَامِ 🌟</p>
           </div>
         </div>
-        <h2 class="pick-title">اختر صفك الدراسي</h2>
+        <h2 class="pick-title">اخْتَرْ صَفَّكَ الدِّرَاسِيَّ</h2>
         <div class="grades">
-          ${MW.GRADES.map(g => `<a class="grade-card" href="#/g/${g.id}" style="--c:${g.color};--l:${g.light}"><span class="gnum">${g.num}</span><span class="gicon">${g.icon}</span><b>${g.name}</b><small>${toAr(MW.skillsOf(g.id).length)} مهارات أساسية</small></a>`).join('')}
+          ${MW.GRADES.map(g => `<a class="grade-card" href="#/g/${g.id}" style="--c:${g.color};--l:${g.light}"><span class="gnum">${g.num}</span><span class="gicon">${g.icon}</span><b>${g.name}</b><small>${toAr(MW.skillsOf(g.id).length)} مَهَارَاتٍ أَسَاسِيَّةٍ</small></a>`).join('')}
         </div>
       </section>`;
   }
@@ -71,15 +71,15 @@
     setTitle(g.name); MW.Store.log('grade', gid);
     main().innerHTML = `
       <section class="grade-page" style="--c:${g.color};--l:${g.light}">
-        <div class="page-head"><a class="back" href="#/">→ الرئيسية</a><h1><span class="gbadge">${g.num}</span> ${g.name}</h1><div class="head-abq">${MW.abqour('happy', 'sm')}<span>اختر المهارة التي تريد أن تتعلمها</span></div></div>
+        <div class="page-head"><a class="back" href="#/">→ الرَّئِيسِيَّةُ</a><h1><span class="gbadge">${g.num}</span> ${g.name}</h1><div class="head-abq">${MW.abqour('happy', 'sm')}<span>اخْتَرِ الْمَهَارَةَ الَّتِي تُرِيدُ أَنْ تَتَعَلَّمَهَا</span></div></div>
         <div class="skills">
-          ${MW.skillsOf(gid).map(s => `<a class="skill-card" href="#/s/${s.id}"><span class="sno">${toAr(s.no)}</span><span class="sicon">${s.icon}</span><b>${esc(s.title)}</b><small>${toAr(s.lessons.length)} ${s.lessons.length > 2 ? 'دروس' : 'درسان'} متحركة • نشاط • اختبار</small></a>`).join('')}
+          ${MW.skillsOf(gid).map(s => `<a class="skill-card" href="#/s/${s.id}"><span class="sno">${toAr(s.no)}</span><span class="sicon">${s.icon}</span><b>${esc(s.title)}</b><small>${toAr(s.lessons.length)} ${s.lessons.length > 2 ? 'دُرُوسٍ' : 'دَرْسَانِ'} مُتَحَرِّكَةٌ • نَشَاطٌ • أَسْئِلَةٌ</small></a>`).join('')}
         </div>
       </section>`;
   }
 
   /* ---------- صفحة المهارة ---------- */
-  const STEPS = [['pre', 'اختبار قبلي', '📝'], ['video', 'شاهد الدرس', '🎬'], ['explain', 'افهم وتأمل', '💡'], ['activity', 'نشاط تفاعلي', '🎯'], ['post', 'اختبار بعدي', '🏅']];
+  const STEPS = [['pre', 'الْمَرْحَلَةُ الْأُولَى', '📝'], ['video', 'شَاهِدِ الدَّرْسَ', '🎬'], ['explain', 'افْهَمْ وَتَأَمَّلْ', '💡'], ['activity', 'نَشَاطٌ تَفَاعُلِيٌّ', '🎯'], ['post', 'الْمَرْحَلَةُ الْأَخِيرَةُ', '🏅']];
   function skillHead(s, step) {
     const g = MW.gradeById(s.grade);
     return `<div class="skill-head" style="--c:${g.color};--l:${g.light}">
@@ -98,12 +98,12 @@
         <div class="overview">
           <div class="ov-card">
             ${MW.abqour('happy', 'md bob')}
-            <div><h2>ماذا سنتعلم؟</h2><p class="goal">${tx(s.goal)}</p>
-            <ol class="lesson-list">${s.lessons.map(l => `<li>🎬 ${esc(l.title)} <small>(${toAr(MW.lessonSeconds(l))} ثانية)</small></li>`).join('')}</ol></div>
+            <div><h2>مَاذَا سَنَتَعَلَّمُ؟</h2><p class="goal">${tx(s.goal)}</p>
+            <ol class="lesson-list">${s.lessons.map(l => `<li>🎬 ${esc(l.title)} <small>(${toAr(MW.lessonSeconds(l))} ثَانِيَةً)</small></li>`).join('')}</ol></div>
           </div>
-          ${MW.BOOK[s.id] ? `<details class="book-obj"><summary>📘 أهداف التعلم من كتاب الطالب — ${esc(MW.BOOK[s.id].ch)}</summary><ul>${MW.BOOK[s.id].obj.map(o => `<li><b>${esc(o[0])}</b> ${esc(o[1])}: <span>${esc(o[2])}</span></li>`).join('')}</ul></details>` : ''}
+          ${MW.BOOK[s.id] ? `<details class="book-obj"><summary>📘 أَهْدَافُ التَّعَلُّمِ مِنْ كِتَابِ الطَّالِبِ — ${esc(MW.BOOK[s.id].ch)}</summary><ul>${MW.BOOK[s.id].obj.map(o => `<li><b>${esc(o[0])}</b> ${esc(o[1])}: <span>${esc(o[2])}</span></li>`).join('')}</ul></details>` : ''}
           <div class="journey">${STEPS.map(([k, t, i], n) => `<a href="#/s/${s.id}/${k}"><span>${i}</span><b>${toAr(n + 1)}. ${t}</b></a>`).join('<i>←</i>')}</div>
-          <a class="btn primary huge" href="#/s/${s.id}/pre">ابدأ التعلم 🚀</a>
+          <a class="btn primary huge" href="#/s/${s.id}/pre">ابْدَأِ التَّعَلُّمَ 🚀</a>
         </div>
       </section>`;
   }
@@ -123,9 +123,9 @@
       host.innerHTML = `
         <div class="quiz ${mode}">
           <div class="qtop">
-            <span class="qcount">السؤال ${toAr(i + 1)} من ${toAr(qs.length)}</span>
+            <span class="qcount">السُّؤَالُ ${toAr(i + 1)} مِنْ ${toAr(qs.length)}</span>
             <div class="qbar"><i style="width:${(i / qs.length) * 100}%"></i></div>
-            <span class="qlevel">${mode === 'pre' ? 'اختبار قبلي' : mode === 'remedial' ? 'تدريب علاجي' : 'اختبار بعدي'} • ${MW.LEVELS[q.level]}</span>
+            <span class="qlevel">${mode === 'pre' ? 'الْمَرْحَلَةُ الْأُولَى' : mode === 'remedial' ? 'تَدْرِيبٌ عِلَاجِيٌّ' : 'الْمَرْحَلَةُ الْأَخِيرَةُ'} • ${MW.LEVELS[q.level]}</span>
           </div>
           <div class="qbody">
             <div class="qtext"><button class="speak" aria-label="أعد سماع السؤال">🔈</button><h2>${tx(q.q)}</h2></div>
@@ -136,7 +136,7 @@
         </div>`;
       host.querySelector('.speak').onclick = () => speakQ(q);
       const foot = host.querySelector('.qfoot'), opts = [...host.querySelectorAll('.opt')];
-      const nextBtn = (label) => { const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = label || (i + 1 < qs.length ? 'السؤال التالي ←' : 'النتيجة ←'); b.onclick = () => { i++; i < qs.length ? show() : onDone(score); }; foot.appendChild(b); };
+      const nextBtn = (label) => { const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = label || (i + 1 < qs.length ? 'السُّؤَالُ التَّالِي ←' : 'النَّتِيجَةُ ←'); b.onclick = () => { i++; i < qs.length ? show() : onDone(score); }; foot.appendChild(b); };
       const reveal = (withExplain) => {
         opts[q.ans].classList.add('right'); opts.forEach(o => o.disabled = true); locked = true;
         if (withExplain) foot.innerHTML = `<div class="explain">${MW.abqour('happy', 'xs')}<p>${tx(q.explain)}</p></div>`;
@@ -144,10 +144,10 @@
       };
       if (state.classMode && mode !== 'pre') {
         /* العرض الجماعي: يفكر الجميع ثم يكشف المعلم الإجابة */
-        foot.innerHTML = `<div class="class-ctl"><button class="btn ghost think">⏱️ وقت التفكير</button><button class="btn ghost hintb">💡 تلميح</button><button class="btn primary rev">اكشف الإجابة</button></div>`;
+        foot.innerHTML = `<div class="class-ctl"><button class="btn ghost think">⏱️ وَقْتُ التَّفْكِيرِ</button><button class="btn ghost hintb">💡 تَلْمِيحٌ</button><button class="btn primary rev">اكْشِفِ الْإِجَابَةَ</button></div>`;
         opts.forEach(o => o.onclick = () => { if (locked) return; opts.forEach(x => x.classList.remove('picked')); o.classList.add('picked'); MW.sfx('tap'); });
-        foot.querySelector('.hintb').onclick = () => bubble('think', 'تلميح من عبقور', q.hint, 'hint');
-        foot.querySelector('.think').onclick = e => { let t = 15; const b = e.currentTarget; b.disabled = true; const tick = () => { b.textContent = `⏱️ ${toAr(t)}`; if (t-- <= 0) { b.textContent = '⏱️ انتهى الوقت'; b.disabled = false; return; } b._t = setTimeout(tick, 1000); }; tick(); };
+        foot.querySelector('.hintb').onclick = () => bubble('think', 'تَلْمِيحٌ مِنْ عَبْقُورٍ', q.hint, 'hint');
+        foot.querySelector('.think').onclick = e => { let t = 15; const b = e.currentTarget; b.disabled = true; const tick = () => { b.textContent = `⏱️ ${toAr(t)}`; if (t-- <= 0) { b.textContent = '⏱️ انْتَهَى الْوَقْتُ'; b.disabled = false; return; } b._t = setTimeout(tick, 1000); }; tick(); };
         foot.querySelector('.rev').onclick = () => { const p = host.querySelector('.picked'); if (p && +p.dataset.k === q.ans) { MW.good(); score++; } else if (p) opts[+p.dataset.k].classList.add('wrong'); foot.innerHTML = ''; reveal(true); };
         return;
       }
@@ -157,7 +157,7 @@
         if (mode === 'pre') {
           o.classList.add('picked'); if (k === q.ans) score++;
           opts.forEach(x => x.disabled = true); locked = true; MW.sfx('tap');
-          foot.innerHTML = '<p class="note">تم حفظ إجابتك في هذا الاختبار القبلي، وسنعرف الإجابات أثناء التعلم.</p>'; nextBtn();
+          foot.innerHTML = '<p class="note">تَمَّ تَسْجِيلُ إِجَابَتِكَ، وَسَنَعْرِفُ الْإِجَابَاتِ أَثْنَاءَ التَّعَلُّمِ.</p>'; nextBtn();
           return;
         }
         tries++;
@@ -165,7 +165,7 @@
         else {
           first = false; o.classList.add('wrong'); o.disabled = true;
           if (tries === 1) { MW.bad(q.hint); foot.innerHTML = `<div class="explain hint">${MW.abqour('think', 'xs')}<p>💡 ${tx(q.hint)}</p></div>`; }
-          else { bubble('encourage', 'لنتعلم من الخطأ', 'هذه هي الإجابة الصحيحة مع شرحها.', 'bad'); MW.sfx('bad'); reveal(true); }
+          else { bubble('encourage', 'لِنَتَعَلَّمْ مِنَ الْخَطَأِ', 'هَذِهِ هِيَ الْإِجَابَةُ الصَّحِيحَةُ مَعَ شَرْحِهَا.', 'bad'); MW.sfx('bad'); reveal(true); }
         }
       });
     };
@@ -174,25 +174,26 @@
   function resultCard(host, s, score, mode) {
     const total = 3, starsN = score;
     const pass = score >= 2;
-    const msg = mode === 'pre' ? (score === 3 ? 'رائع! تعرف الكثير، هيا نتعلم المزيد.' : 'هيا نتعلم معًا! بعد الدرس ستجيب بثقة.')
-      : pass ? (score === 3 ? 'ممتاز! أتقنت المهارة 🏆' : 'أحسنت! أداء جميل، ويمكنك التدرب أكثر.') : 'لا بأس! لنتعلم بطريقة أخرى ثم نحاول من جديد.';
+    const msg = mode === 'pre' ? (score === 3 ? 'رَائِعٌ! تَعْرِفُ الْكَثِيرَ، هَيَّا نَتَعَلَّمُ الْمَزِيدَ.' : 'هَيَّا نَتَعَلَّمُ مَعًا! بَعْدَ الدَّرْسِ سَتُجِيبُ بِثِقَةٍ.')
+      : pass ? (score === 3 ? 'مُمْتَازٌ! أَتْقَنْتَ الْمَهَارَةَ 🏆' : 'أَحْسَنْتَ! أَدَاءٌ جَمِيلٌ، وَيُمْكِنُكَ التَّدَرُّبُ أَكْثَرَ.') : 'لَا بَأْسَ! لِنَتَعَلَّمْ بِطَرِيقَةٍ أُخْرَى ثُمَّ نُحَاوِلُ مِنْ جَدِيدٍ.';
     host.innerHTML = `
       <div class="result">
         ${MW.abqour(pass || mode === 'pre' ? 'cheer' : 'encourage', 'lg bob')}
         <div class="rstars">${[0, 1, 2].map(k => `<span class="${k < starsN ? 'on' : ''}">★</span>`).join('')}</div>
-        <h2>${mode === 'pre' ? 'انتهى الاختبار القبلي' : 'انتهى الاختبار البعدي'}</h2>
-        <p class="rscore">أجبت إجابة صحيحة عن ${toAr(score)} من ${toAr(total)} ${mode === 'pre' ? '' : 'من المحاولة الأولى'}</p>
+        <h2>${mode === 'pre' ? 'أَنْهَيْتَ الْمَرْحَلَةَ الْأُولَى' : 'أَنْهَيْتَ الْمَرْحَلَةَ الْأَخِيرَةَ'}</h2>
+        <p class="rscore">أَجَبْتَ إِجَابَةً صَحِيحَةً عَنْ ${toAr(score)} مِنْ ${toAr(total)} ${mode === 'pre' ? '' : 'مِنَ الْمُحَاوَلَةِ الْأُولَى'}</p>
         <p>${msg}</p>
         <div class="rbtns">
-          ${mode === 'pre' ? `<a class="btn primary huge" href="#/s/${s.id}/video">شاهد الدرس 🎬</a>` :
-            `${!pass ? `<a class="btn primary" href="#/s/${s.id}/remedial">مسار التعلم العلاجي 🌱</a>` : ''}
-             <button class="btn ${pass ? 'primary' : 'ghost'}" id="retry">أعد الاختبار بأسئلة جديدة 🔁</button>
-             ${pass ? `<a class="btn ghost" href="#/s/${s.id}/remedial">تدرّب أكثر</a>` : ''}
-             <a class="btn ghost" href="#/g/${s.grade}">مهارة أخرى</a>`}
+          ${mode === 'pre' ? `<a class="btn primary huge" href="#/s/${s.id}/video">شَاهِدِ الدَّرْسَ 🎬</a>` :
+            `${!pass ? `<a class="btn primary" href="#/s/${s.id}/remedial">مَسَارُ التَّعَلُّمِ الْعِلَاجِيِّ 🌱</a>` : ''}
+             <button class="btn ${pass ? 'primary' : 'ghost'}" id="retry">أَعِدِ الْمَرْحَلَةَ بِأَسْئِلَةٍ جَدِيدَةٍ 🔁</button>
+             ${pass ? `<a class="btn ghost" href="#/s/${s.id}/remedial">تَدَرَّبْ أَكْثَرَ</a>` : ''}
+             <a class="btn ghost" href="#/g/${s.grade}">مَهَارَةٌ أُخْرَى</a>`}
         </div>
-        <p class="tiny">النتيجة تظهر لك فقط ولا تُحفظ في أي مكان.</p>
+        <p class="tiny">لَا يُحْفَظُ اسْمُكَ وَلَا دَرَجَتُكَ؛ يُسَجَّلُ فَقَطْ عَدَدُ مَرَّاتِ إِتْقَانِ الْمَهَارَةِ بِشَكْلٍ عَامٍّ.</p>
       </div>`;
     if (pass && mode === 'post') stars();
+    if (mode === 'post') MW.Store.result(s.grade, s.id, pass);
     const r = host.querySelector('#retry'); if (r) r.onclick = () => stepPage(s.id, 'post', true);
   }
 
@@ -218,22 +219,22 @@
       <div class="phost"></div></div>`;
     host.querySelectorAll('.ltabs button').forEach(b => b.onclick = () => { stopAll(); videoStep(host, s, +b.dataset.k); });
     const endButtons = li + 1 < s.lessons.length
-      ? [{ label: 'الدرس التالي ←', go: () => { stopAll(); videoStep(host, s, li + 1); } }, { label: 'إلى الشرح', go: () => go(`#/s/${s.id}/explain`) }]
-      : [{ label: 'إلى الشرح والأمثلة ←', go: () => go(`#/s/${s.id}/explain`) }];
+      ? [{ label: 'الدَّرْسُ التَّالِي ←', go: () => { stopAll(); videoStep(host, s, li + 1); } }, { label: 'إِلَى الشَّرْحِ', go: () => go(`#/s/${s.id}/explain`) }]
+      : [{ label: 'إِلَى الشَّرْحِ وَالْأَمْثِلَةِ ←', go: () => go(`#/s/${s.id}/explain`) }];
     const p = MW.Player(host.querySelector('.phost'), lesson, { endButtons });
     cleanup = () => p.destroy();
   }
   function explainStep(host, s) {
     host.innerHTML = `<div class="explain-step">
       <div class="ex-main">
-        <div class="ex-abq">${MW.abqour('happy', 'md')}<button class="btn ghost listen">🔈 استمع إلى عبقور</button></div>
+        <div class="ex-abq">${MW.abqour('happy', 'md')}<button class="btn ghost listen">🔈 اسْتَمِعْ إِلَى عَبْقُورٍ</button></div>
         <ul class="ex-points">${s.explain.map(p => `<li>${tx(p)}</li>`).join('')}</ul>
       </div>
       <div class="ex-examples">
-        <h3>أمثلة محلولة</h3>
-        ${s.examples.map((e, k) => `<div class="example"><p><b>مثال ${toAr(k + 1)}:</b> ${tx(e.q)}</p>${e.v ? MW.VIS.render(e.v) : ''}${e.a ? `<button class="btn ghost reveal" data-k="${k}">فكّر أولًا... ثم أظهر الحل 👀</button><p class="ans hidden">✔ ${tx(e.a)}</p>` : ''}</div>`).join('')}
+        <h3>أَمْثِلَةٌ مَحْلُولَةٌ</h3>
+        ${s.examples.map((e, k) => `<div class="example"><p><b>مِثَالٌ ${toAr(k + 1)}:</b> ${tx(e.q)}</p>${e.v ? MW.VIS.render(e.v) : ''}${e.a ? `<button class="btn ghost reveal" data-k="${k}">فَكِّرْ أَوَّلًا... ثُمَّ أَظْهِرِ الْحَلَّ 👀</button><p class="ans hidden">✔ ${tx(e.a)}</p>` : ''}</div>`).join('')}
       </div>
-      <a class="btn primary next" href="#/s/${s.id}/activity">إلى النشاط التفاعلي 🎯</a>
+      <a class="btn primary next" href="#/s/${s.id}/activity">إِلَى النَّشَاطِ التَّفَاعُلِيِّ 🎯</a>
     </div>`;
     host.querySelector('.listen').onclick = () => MW.speech.say(s.explain.join('. '));
     host.querySelectorAll('.reveal').forEach(b => b.onclick = () => { b.nextElementSibling.classList.remove('hidden'); b.remove(); MW.sfx('good'); });
@@ -244,8 +245,8 @@
     MW.ACT[s.activity](ah, {
       skill: s, easy, good: MW.good, bad: MW.bad,
       done() {
-        stars(); MW.speech.say('رائع! أنهيت النشاط بنجاح');
-        ah.innerHTML = `<div class="result">${MW.abqour('cheer', 'lg bob')}<h2>رائع! أنهيت النشاط بنجاح 🎉</h2><div class="rbtns"><a class="btn primary huge" href="#/s/${s.id}/post">إلى الاختبار البعدي 🏅</a><button class="btn ghost again">أعد النشاط ببيانات جديدة 🔁</button></div></div>`;
+        stars(); MW.speech.say('رَائِعٌ! أَنْهَيْتَ النَّشَاطَ بِنَجَاحٍ');
+        ah.innerHTML = `<div class="result">${MW.abqour('cheer', 'lg bob')}<h2>رَائِعٌ! أَنْهَيْتَ النَّشَاطَ بِنَجَاحٍ 🎉</h2><div class="rbtns"><a class="btn primary huge" href="#/s/${s.id}/post">إِلَى الْمَرْحَلَةِ الْأَخِيرَةِ 🏅</a><button class="btn ghost again">أَعِدِ النَّشَاطَ بِبَيَانَاتٍ جَدِيدَةٍ 🔁</button></div></div>`;
         ah.querySelector('.again').onclick = () => activityStep(host, s, easy);
       }
     });
@@ -253,16 +254,16 @@
   function remedialStep(host, s) {
     const r = s.remedial;
     host.innerHTML = `<div class="remedial">
-      <div class="rem-head">${MW.abqour('encourage', 'md')}<div><h2>🌱 مسار التعلم العلاجي</h2><p>لنتعلم بطريقة أخرى، خطوة خطوة.</p></div></div>
+      <div class="rem-head">${MW.abqour('encourage', 'md')}<div><h2>🌱 مَسَارُ التَّعَلُّمِ الْعِلَاجِيِّ</h2><p>لِنَتَعَلَّمْ بِطَرِيقَةٍ أُخْرَى، خُطْوَةً خُطْوَةً.</p></div></div>
       <div class="rem-body">
-        <div class="rem-card"><h3>١. شرح بطريقة أخرى <button class="speak" aria-label="استمع">🔈</button></h3><p>${tx(r.text)}</p><div class="rem-vis">${MW.VIS.render(r.v)}</div></div>
-        <div class="rem-card"><h3>٢. جرّب بيديك</h3><p>✋ ${tx(r.concrete)}</p><a class="btn ghost" href="#/s/${s.id}/video">🎬 شاهد الدرس مرة أخرى</a></div>
-        <div class="rem-card"><h3>٣. تدرّب بأسئلة أسهل</h3><p>ثلاثة أسئلة جديدة مع تلميحات، ثم نعيد الاختبار.</p><button class="btn primary start">ابدأ التدريب ✏️</button><button class="btn ghost act">نشاط مبسّط 🎯</button></div>
+        <div class="rem-card"><h3>١. شَرْحٌ بِطَرِيقَةٍ أُخْرَى <button class="speak" aria-label="استمع">🔈</button></h3><p>${tx(r.text)}</p><div class="rem-vis">${MW.VIS.render(r.v)}</div></div>
+        <div class="rem-card"><h3>٢. جَرِّبْ بِيَدَيْكَ</h3><p>✋ ${tx(r.concrete)}</p><a class="btn ghost" href="#/s/${s.id}/video">🎬 شَاهِدِ الدَّرْسَ مَرَّةً أُخْرَى</a></div>
+        <div class="rem-card"><h3>٣. تَدَرَّبْ بِأَسْئِلَةٍ أَسْهَلَ</h3><p>ثَلَاثَةُ أَسْئِلَةٍ جَدِيدَةٍ مَعَ تَلْمِيحَاتٍ، ثُمَّ نُعِيدُ الْمَرْحَلَةَ الْأَخِيرَةَ.</p><button class="btn primary start">ابْدَأِ التَّدْرِيبَ ✏️</button><button class="btn ghost act">نَشَاطٌ مُبَسَّطٌ 🎯</button></div>
       </div></div>`;
     host.querySelector('.speak').onclick = () => MW.speech.say(r.text);
     host.querySelector('.act').onclick = () => activityStep(host, s, true);
     host.querySelector('.start').onclick = () => runQuiz(host, MW.makeQuiz(s, true), 'remedial', sc => {
-      host.innerHTML = `<div class="result">${MW.abqour('cheer', 'lg bob')}<h2>أحسنت التدريب!</h2><p class="rscore">أجبت عن ${toAr(sc)} من ${toAr(3)} من المحاولة الأولى</p><div class="rbtns"><a class="btn primary huge" href="#/s/${s.id}/post">أعد الاختبار البعدي بأسئلة جديدة 🏅</a><button class="btn ghost more">تدرّب أكثر 🔁</button></div></div>`;
+      host.innerHTML = `<div class="result">${MW.abqour('cheer', 'lg bob')}<h2>أَحْسَنْتَ التَّدْرِيبَ!</h2><p class="rscore">أَجَبْتَ عَنْ ${toAr(sc)} مِنْ ${toAr(3)} مِنَ الْمُحَاوَلَةِ الْأُولَى</p><div class="rbtns"><a class="btn primary huge" href="#/s/${s.id}/post">أَعِدِ الْمَرْحَلَةَ الْأَخِيرَةَ بِأَسْئِلَةٍ جَدِيدَةٍ 🏅</a><button class="btn ghost more">تَدَرَّبْ أَكْثَرَ 🔁</button></div></div>`;
       host.querySelector('.more').onclick = () => remedialStep(host, s);
     });
   }
@@ -270,17 +271,17 @@
   /* ---------- مكتبة الفيديو ---------- */
   function library(gid, lid) {
     gid = gid || 'g1';
-    setTitle('مكتبة الدروس المتحركة');
+    setTitle('مَكْتَبَةُ الدُّرُوسِ الْمُتَحَرِّكَةِ');
     main().innerHTML = `<section class="library">
-      <div class="page-head"><a class="back" href="#/">→ الرئيسية</a><h1>🎬 مكتبة الدروس المتحركة</h1></div>
+      <div class="page-head"><a class="back" href="#/">→ الرَّئِيسِيَّةُ</a><h1>🎬 مَكْتَبَةُ الدُّرُوسِ الْمُتَحَرِّكَةِ</h1></div>
       <div class="lib-tabs">${MW.GRADES.map(g => `<a href="#/videos/${g.id}" class="${g.id === gid ? 'on' : ''}" style="--c:${g.color}">${g.name}</a>`).join('')}</div>
-      <div class="lib-body"><div class="lib-list">${MW.skillsOf(gid).map(s => `<div class="lib-skill"><h3>${s.icon} ${esc(s.title)}</h3>${s.lessons.map(l => `<a href="#/videos/${gid}/${l.id}" class="${l.id === lid ? 'on' : ''}">▶ ${esc(l.title)} <small>${toAr(MW.lessonSeconds(l))} ث</small></a>`).join('')}</div>`).join('')}</div>
-      <div class="lib-player">${lid ? '' : `<div class="lib-empty">${MW.abqour('happy', 'md')}<p>اختر درسًا من القائمة لمشاهدته</p></div>`}</div></div></section>`;
+      <div class="lib-body${lid ? ' has-video' : ''}"><div class="lib-list">${MW.skillsOf(gid).map(s => `<div class="lib-skill"><h3>${s.icon} ${esc(s.title)}</h3>${s.lessons.map(l => `<a href="#/videos/${gid}/${l.id}" class="${l.id === lid ? 'on' : ''}">▶ ${esc(l.title)} <small>${toAr(MW.lessonSeconds(l))} ث</small></a>`).join('')}</div>`).join('')}</div>
+      <div class="lib-player">${lid ? '' : `<div class="lib-empty">${MW.abqour('happy', 'md')}<p>اخْتَرْ دَرْسًا مِنَ الْقَائِمَةِ لِمُشَاهَدَتِهِ</p></div>`}</div></div></section>`;
     if (lid) {
       const s = MW.SKILLS.find(x => x.lessons.some(l => l.id === lid)); if (!s) return;
       const l = s.lessons.find(x => x.id === lid);
       const ph = main().querySelector('.lib-player'); ph.innerHTML = `<h2 class="vtitle">${esc(l.title)}</h2><div class="phost"></div>`;
-      const p = MW.Player(ph.querySelector('.phost'), l, { endButtons: [{ label: 'ابدأ تعلم المهارة', go: () => go('#/s/' + s.id) }] });
+      const p = MW.Player(ph.querySelector('.phost'), l, { endButtons: [{ label: 'ابْدَأْ تَعَلُّمَ الْمَهَارَةِ', go: () => go('#/s/' + s.id) }] });
       cleanup = () => p.destroy();
     }
   }
@@ -289,9 +290,9 @@
     setTitle('الخصوصية');
     main().innerHTML = `<section class="page-text"><div class="page-head"><a class="back" href="#/">→ الرئيسية</a><h1>🔒 الخصوصية وطريقة العمل</h1></div>
     <div class="ptext"><p>الموقع مفتوح للجميع دون تسجيل دخول أو كلمة مرور، ولا يطلب اسم الطالب أو اسم المدرسة أو أي بيانات شخصية.</p>
-    <p>يسجّل الموقع عدد الزيارات فقط: زيارة الموقع، واختيار الصف، والدخول إلى المهارة، مع التاريخ والوقت ومعرّف جلسة عشوائي لا يدل على أي شخص (لمنع احتساب الزيارة نفسها مرتين بالخطأ).</p>
-    <p>لا تُحفظ إجابات الطلاب ولا درجاتهم؛ نتائج الاختبارات تظهر على الشاشة فقط ثم تختفي.</p>
-    <p>الدروس المتحركة مبنية داخل الموقع (رسوم متحركة + صوت عربي من جهاز المستخدم + ترجمة نصية)، وليست فيديوهات مولّدة بالذكاء الاصطناعي.</p></div></section>`;
+    <p>يسجّل الموقع عدد الزيارات فقط: زيارة الموقع، واختيار الصف، والدخول إلى المهارة، مع التاريخ ومعرّف جلسة عشوائي لا يدل على أي شخص (لمنع احتساب الزيارة نفسها مرتين بالخطأ).</p>
+    <p>عند إنهاء المرحلة الأخيرة يُسجَّل للمهارة عدّاد عام واحد فقط: «أتقن» أو «لم يتقن»، دون اسم أو درجة أو أي ربط بالطالب أو الجهاز، لتعرف المعلمة المهارات المتقنة وغير المتقنة إجمالًا. لا تُحفظ إجابات الطلاب ولا درجاتهم.</p>
+    <p>الدروس المصوّرة دروس متحركة صمّمها الذكاء الاصطناعي (Claude) داخل الموقع، بنصوص مشكولة بالحركات، وصوتها العربي الفصيح مولّد آليًا ومسجّل داخل الفيديو. أما الأسئلة والأنشطة فيقرؤها القارئ العربي في جهاز المستخدم.</p></div></section>`;
   }
 
   /* ---------- إعدادات الصوت ---------- */
@@ -305,7 +306,7 @@
       ${S.isNatural() ? '' : '<p class="tip">💡 لأوضح صوت طبيعي: افتحي الموقع في متصفح <b>Microsoft Edge</b> واختاري صوت «Hamed» أو «Zariyah» (Online Natural)، أو استعملي جهاز iPad / Android.</p>'}`;
     const vs = p.querySelector('#vp-voice'); if (vs) vs.onchange = () => S.setVoice(vs.value);
     const r = p.querySelector('#vp-rate'); r.oninput = () => { S.setRate(+r.value); p.querySelector('#vp-rv').textContent = toAr(Math.round(S.rate * 100)) + '٪'; };
-    p.querySelector('#vp-test').onclick = () => S.say('مرحبًا يا أصدقائي! أنا عبقور. [[3 + 4 = 7]]. هيا نتعلم الرياضيات معًا.');
+    p.querySelector('#vp-test').onclick = () => S.say('مَرْحَبًا يَا أَصْدِقَائِي! أَنَا عَبْقُورٌ. [[3 + 4 = 7]]. هَيَّا نَتَعَلَّمُ الرِّيَاضِيَّاتِ مَعًا.');
     p.querySelector('#vp-close').onclick = () => p.classList.add('hidden');
   }
 
@@ -338,6 +339,7 @@
     $('#btn-class').onclick = () => { state.classMode = !state.classMode; try { localStorage.setItem('mw_class', state.classMode ? '1' : '0'); } catch (e) { } shell(); bubble('happy', state.classMode ? 'وضع العرض الجماعي مفعّل' : 'وضع التعلم الفردي', state.classMode ? 'الأسئلة تُعرض للصف كله، ويكشف المعلم الإجابة بعد المشاركة.' : 'كل طالب يجيب ويحصل على تغذية راجعة فورية.', 'hint'); if (/^#\/s\/.+\/(post|remedial)/.test(location.hash)) route(); };
     $('#btn-sound').onclick = () => { MW.speech.muted = !MW.speech.muted; if (MW.speech.muted) MW.speech.stop(); try { localStorage.setItem('mw_mute', MW.speech.muted ? '1' : '0'); } catch (e) { } shell(); };
     $('#btn-voice').onclick = () => { const p = $('#voice-panel'); if (p.classList.contains('hidden')) { voicePanel(); p.classList.remove('hidden'); } else p.classList.add('hidden'); };
+    if (!document.documentElement.requestFullscreen) $('#btn-full').classList.add('hidden'); // آيفون لا يدعم ملء الشاشة للصفحات
     $('#btn-full').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen && document.exitFullscreen(); };
     window.addEventListener('hashchange', route);
     MW.Store.init(); MW.Store.log('home');

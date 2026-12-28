@@ -4,7 +4,8 @@
    1ب) firebase: قاعدة بيانات Firestore عند النشر على GitHub Pages (الإعداد في config.js).
    2) artifact : قاعدة بيانات صفحة Claude (للمعاينة فقط؛ تعمل لمن سجّل الدخول إلى Claude).
    3) local    : تخزين المتصفح على هذا الجهاز فقط (عند تعذّر الاتصال)، ويُوضَّح ذلك في لوحة الإحصاءات.
-   لا يُسجَّل أي اسم أو بيانات شخصية: فقط نوع الزيارة، الصف، المهارة، الوقت، ومعرّف جلسة عشوائي. */
+   لا يُسجَّل أي اسم أو بيانات شخصية: فقط نوع الزيارة، الصف، المهارة، الوقت، ومعرّف جلسة عشوائي،
+   ونتيجة المرحلة الأخيرة لكل مهارة مجمّعة (متقن / غير متقن) دون ربطها بأي طالب. */
 (function (root) {
   'use strict';
   const MW = root.MW = root.MW || {};
@@ -72,8 +73,23 @@
     if (St.mode === 'pending') St.queue.push(ev); else send(ev);
   };
 
+  /* نتيجة المرحلة الأخيرة لمهارة: متقن أو غير متقن (بلا اسم ولا درجة ولا هوية) */
+  St.result = function (grade, skill, mastered) {
+    const k = 'result|' + skill + '|' + mastered, now = Date.now();
+    if (recent[k] && now - recent[k] < 20e3) return; recent[k] = now;
+    const ev = { type: 'result', grade, skill, mastered: !!mastered, vid: sessionId(), at: new Date().toISOString() };
+    if (St.mode === 'pending') St.queue.push(ev); else send(ev);
+  };
+
   async function send(ev) {
     try {
+      if (ev.type === 'result') {
+        if (St.mode === 'firebase') await fbIncrement(ev.skill + (ev.mastered ? 'm' : 'n'));
+        else if (St.mode === 'api') await fetch('api/result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skill: ev.skill, mastered: ev.mastered }), keepalive: true });
+        else if (St.mode === 'artifact') await St.db.collection('visits').add({ type: 'result', grade: ev.grade || '', skill: ev.skill, mastered: ev.mastered, vid: ev.vid, at: ev.at });
+        else { const arr = JSON.parse(localStorage.getItem(LKEY) || '[]'); arr.push(ev); localStorage.setItem(LKEY, JSON.stringify(arr.slice(-20000))); }
+        return;
+      }
       if (St.mode === 'firebase') {
         await fbIncrement(ev.type === 'home' ? 'site' : ev.type === 'grade' ? ev.grade : ev.skill);
       } else if (St.mode === 'api') {
@@ -94,10 +110,11 @@
   };
 
   function aggregate(events) {
-    const out = { site: 0, grades: {}, skills: {} };
+    const out = { site: 0, grades: {}, skills: {}, results: {} };
     MW.GRADES.forEach(g => out.grades[g.id] = 0);
-    MW.SKILLS.forEach(s => out.skills[s.id] = 0);
+    MW.SKILLS.forEach(s => { out.skills[s.id] = 0; out.results[s.id] = { m: 0, n: 0 }; });
     events.forEach(e => {
+      if (e.type === 'result') { if (out.results[e.skill]) out.results[e.skill][e.mastered ? 'm' : 'n']++; return; }
       if (e.type === 'home') out.site++;
       else if (e.type === 'grade' && out.grades[e.grade] != null) out.grades[e.grade]++;
       else if (e.type === 'skill' && out.skills[e.skill] != null && MW.skillById(e.skill).grade === e.grade) out.skills[e.skill]++;
@@ -115,15 +132,15 @@
       return r.json();
     }
     if (St.mode === 'firebase') {
-      const out = { site: 0, grades: {}, skills: {}, updatedAt: new Date().toISOString() };
-      MW.GRADES.forEach(g => out.grades[g.id] = 0); MW.SKILLS.forEach(sk => out.skills[sk.id] = 0);
+      const out = { site: 0, grades: {}, skills: {}, results: {}, updatedAt: new Date().toISOString() };
+      MW.GRADES.forEach(g => out.grades[g.id] = 0); MW.SKILLS.forEach(sk => { out.skills[sk.id] = 0; out.results[sk.id] = { m: 0, n: 0 }; });
       (await fbList()).forEach(d => {
         const day = d.name.split('/').pop();
         if ((from && day < from) || (to && day > to)) return;
         const f = d.fields || {}, n = k => f[k] ? +(f[k].integerValue || f[k].doubleValue || 0) : 0;
         out.site += n('site');
         MW.GRADES.forEach(g => out.grades[g.id] += n(g.id));
-        MW.SKILLS.forEach(sk => out.skills[sk.id] += n(sk.id));
+        MW.SKILLS.forEach(sk => { out.skills[sk.id] += n(sk.id); out.results[sk.id].m += n(sk.id + 'm'); out.results[sk.id].n += n(sk.id + 'n'); });
       });
       return out;
     }

@@ -3,40 +3,35 @@
   'use strict';
   const MW = root.MW = root.MW || {};
 
-  MW.lessonSeconds = lesson => (MW.YT && MW.YT[lesson.id]) ? MW.YT[lesson.id].reduce((t, c) => t + c[1], 0) : Math.round(lesson.scenes.reduce((t, s) => t + Math.max(2.5, MW.spoken(s.say).length * 0.085) + 0.8, 0));
+  MW.lessonSeconds = lesson => (MW.VIDEO_FILES && MW.VIDEO_FILES[lesson.id]) ? Math.round(MW.VIDEO_FILES[lesson.id].dur) : Math.round(lesson.scenes.reduce((t, s) => t + Math.max(2.5, MW.bare(MW.spoken(s.say)).length * 0.085) + 0.8, 0));
 
   MW.Player = function (host, lesson, opts) {
     opts = opts || {};
-    const yt = MW.YT && MW.YT[lesson.id];
-    if (yt && !opts.animated) {
-      let ci = 0;
-      const dur = s => `${MW.toAr(s)} ث`;
-      host.innerHTML = `<div class="player yt">
-          ${yt.length > 1 ? `<div class="yt-tabs">${yt.map((c, k) => `<button data-k="${k}"><b>${MW.toAr(k + 1)}</b>${MW.esc(c[2])} <small>${dur(c[1])}</small></button>`).join('')}</div>` : ''}
-          <div class="yt-frame"></div>
-          <div class="yt-meta"></div>
-          <div class="yt-btns">${(opts.endButtons || []).map((b, k) => `<button class="btn ${k === 0 ? 'primary' : 'ghost'}" data-e="${k}">${MW.esc(b.label)}</button>`).join('')}</div>
-          <div class="pnote">مقطع من يوتيوب. إذا كان يوتيوب محجوبًا في المدرسة: <button class="linkbtn" data-a="anim">اعرض الشرح المتحرك داخل الموقع</button></div>
-        </div>`;
-      const frame = host.querySelector('.yt-frame'), meta = host.querySelector('.yt-meta');
-      const load = k => {
-        ci = k; const c = yt[k];
-        frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c[0])}?rel=0&modestbranding=1&playsinline=1&hl=ar" title="${MW.esc(c[2])}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>`;
-        meta.innerHTML = `🎬 ${MW.esc(c[2])} — <b>${MW.esc(c[3])}</b> · المدة ${dur(c[1])} · <a href="https://www.youtube.com/watch?v=${encodeURIComponent(c[0])}" target="_blank" rel="noopener">فتح في يوتيوب ↗</a>`;
-        host.querySelectorAll('.yt-tabs button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
-      };
-      host.querySelectorAll('.yt-tabs button').forEach(b => b.onclick = () => load(+b.dataset.k));
-      host.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { frame.innerHTML = ''; opts.endButtons[+b.dataset.e].go(); });
-      host.querySelector('[data-a=anim]').onclick = () => { frame.innerHTML = ''; const o = Object.assign({}, opts, { animated: true }); inner = MW.Player(host, lesson, o); };
-      let inner = null;
-      load(0);
-      return { destroy() { frame.innerHTML = ''; inner && inner.destroy(); } };
-    }
-    const file = MW.VIDEO_FILES[lesson.id];
+    const file = !opts.animated && MW.VIDEO_FILES[lesson.id];
     if (file) {
-      host.innerHTML = `<div class="player file"><video controls playsinline preload="metadata" src="${MW.esc(file.src)}">${file.captions ? `<track kind="captions" srclang="ar" label="العربية" src="${MW.esc(file.captions)}" default>` : ''}</video></div>`;
-      const v = host.querySelector('video'); v.addEventListener('ended', () => opts.onEnd && opts.onEnd());
-      return { destroy() { v.pause(); } };
+      const S = MW.speech;
+      host.innerHTML = `<div class="player file">
+          <div class="vwrap"><video controls playsinline preload="metadata" src="${MW.esc(file.src)}"></video><div class="end-card hidden"></div></div>
+          <div class="pnote">فيديو من تصميم الذكاء الاصطناعي، بصوت عربي فصيح مسجّل داخله ونص مشكول.</div>
+          <div class="pnote"><button class="linkbtn anim">عرض الدرس المتحرك التفاعلي</button></div>
+        </div>`;
+      const v = host.querySelector('video'), endCard = host.querySelector('.end-card'), sndBtn = document.getElementById('btn-sound');
+      // الصوت مسجّل داخل الفيديو؛ لا نستعمل قارئ الجهاز هنا حتى لا يتكرر الصوت
+      v.muted = !!S.muted;
+      const syncMute = () => setTimeout(() => { v.muted = !!S.muted; }, 0);
+      if (sndBtn) sndBtn.addEventListener('click', syncMute);
+      v.addEventListener('play', () => { S.stop(); endCard.classList.add('hidden'); });
+      v.addEventListener('ended', () => {
+        endCard.innerHTML = `<div class="end-in">${MW.abqour('cheer', 'sm')}<h3>أَحْسَنْتَ! انْتَهَى الدَّرْسُ</h3><div class="end-btns"><button class="btn ghost" data-a="replay">⟲ إِعَادَةُ الدَّرْسِ</button>${(opts.endButtons || []).map((b, k) => `<button class="btn ${k === 0 ? 'primary' : 'ghost'}" data-k="${k}">${MW.esc(b.label)}</button>`).join('')}</div></div>`;
+        endCard.classList.remove('hidden');
+        endCard.querySelector('[data-a=replay]').onclick = () => { v.currentTime = 0; v.play(); };
+        endCard.querySelectorAll('[data-k]').forEach(b => b.onclick = () => opts.endButtons[+b.dataset.k].go());
+        opts.onEnd && opts.onEnd();
+      });
+      host.querySelector('.anim').onclick = () => { v.pause(); inner = MW.Player(host, lesson, Object.assign({}, opts, { animated: true })); };
+      let inner = null;
+      if (opts.autoplay) v.play().catch(() => {});
+      return { destroy() { v.pause(); if (sndBtn) sndBtn.removeEventListener('click', syncMute); inner && inner.destroy(); } };
     }
     const S = MW.speech, N = lesson.scenes.length;
     let idx = 0, playing = false, handle = null, timer = null, captions = true, started = false;
@@ -46,7 +41,7 @@
           <div class="scene"></div>
           <div class="abq-corner"></div>
           <div class="caption" aria-live="polite"></div>
-          <button class="big-play" aria-label="تشغيل"><span>▶</span><b>شاهد الدرس</b></button>
+          <button class="big-play" aria-label="تشغيل"><span>▶</span><b>شَاهِدِ الدَّرْسَ</b></button>
           <div class="end-card hidden"></div>
         </div>
         <div class="pcontrols">
@@ -57,7 +52,7 @@
           <button class="pc-cc on" aria-label="الترجمة النصية">ت</button>
           <label class="pc-vol" aria-label="مستوى الصوت">🔊<input type="range" min="0" max="1" step="0.1" value="${S.volume}"></label>
         </div>
-        <div class="pnote">${!S.available() ? 'لا يتوفر صوت عربي في هذا المتصفح؛ تُعرض الترجمة النصية. (للصوت: افتح الموقع في Microsoft Edge أو على iPad / Android)' : S.isNatural() ? 'درس متحرك مبني داخل الموقع بصوت عربي طبيعي.' : 'درس متحرك مبني داخل الموقع. لصوت أوضح وأكثر طبيعية اضغط 🗣️ أعلى الصفحة.'}</div>
+        <div class="pnote">${!S.available() ? 'لا يتوفر صوت عربي في هذا المتصفح؛ يُعرض النص المكتوب. (للصوت: افتح الموقع في Microsoft Edge أو على iPad / Android)' : S.isNatural() ? 'درس متحرك من تصميم الذكاء الاصطناعي، بنص مشكول وصوت عربي طبيعي.' : 'درس متحرك من تصميم الذكاء الاصطناعي، بنص مشكول. لصوت أوضح اضغط 🗣️ أعلى الصفحة.'}</div>
       </div>`;
     const $ = s => host.querySelector(s);
     const scene = $('.scene'), cap = $('.caption'), corner = $('.abq-corner'), playBtn = $('.pc-play'), big = $('.big-play'), endCard = $('.end-card');
@@ -86,7 +81,7 @@
     function finish() {
       playing = false; playBtn.textContent = '▶'; segs.forEach(g => { g.classList.add('done'); g.classList.remove('cur'); });
       corner.innerHTML = MW.abqour('cheer');
-      endCard.innerHTML = `<div class="end-in">${MW.abqour('cheer', 'sm')}<h3>أحسنت! انتهى الدرس</h3><div class="end-btns"><button class="btn ghost" data-a="replay">⟲ إعادة الدرس</button>${(opts.endButtons || []).map((b, k) => `<button class="btn ${k === 0 ? 'primary' : 'ghost'}" data-k="${k}">${MW.esc(b.label)}</button>`).join('')}</div></div>`;
+      endCard.innerHTML = `<div class="end-in">${MW.abqour('cheer', 'sm')}<h3>أَحْسَنْتَ! انْتَهَى الدَّرْسُ</h3><div class="end-btns"><button class="btn ghost" data-a="replay">⟲ إِعَادَةُ الدَّرْسِ</button>${(opts.endButtons || []).map((b, k) => `<button class="btn ${k === 0 ? 'primary' : 'ghost'}" data-k="${k}">${MW.esc(b.label)}</button>`).join('')}</div></div>`;
       endCard.classList.remove('hidden');
       endCard.querySelector('[data-a=replay]').onclick = () => playFrom(0);
       endCard.querySelectorAll('[data-k]').forEach(b => b.onclick = () => opts.endButtons[+b.dataset.k].go());
